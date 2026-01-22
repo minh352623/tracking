@@ -35,9 +35,10 @@ for i in $(seq 1 $TOTAL_EVENTS); do
   DAY_OF_WEEK=$((RANDOM % 7 + 1))
   SCROLL_SPEED=$((RANDOM % 1000))
   
-  # Generate unique IDs
+  # Generate IDs
   EVENT_ID=$(uuidgen)
-  SESSION_ID="session_${USER_ID}_$(date +%s)"
+  # Use a fixed session ID to generate many events within the same session
+  SESSION_ID="session_test_003"
   
   # Random timestamp within last 10 minutes (to match aggregation query filter)
   MINUTES_AGO=$((RANDOM % 10))
