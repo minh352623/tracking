@@ -15,7 +15,7 @@ export class EventsProducer implements OnModuleInit, OnModuleDestroy {
     const brokers = this.configService.get<string>('KAFKA_BROKER', 'localhost:9092').split(',');
     const clientId = this.configService.get<string>('KAFKA_CLIENT_ID', 'video-recommendation-service');
 
-    this.MAX_RECONNECT_ATTEMPTS = this.configService.get<number>('KAFKA_MAX_RETRIES', 5);
+    this.MAX_RECONNECT_ATTEMPTS = parseInt(this.configService.get<string>('KAFKA_MAX_RETRIES', '5'));
 
     this.kafka = new Kafka({
       clientId,
@@ -26,12 +26,12 @@ export class EventsProducer implements OnModuleInit, OnModuleDestroy {
         multiplier: 2,
         maxRetryTime: 30000,
       },
-      connectionTimeout: this.configService.get<number>('KAFKA_CONNECTION_TIMEOUT', 10000),
-      requestTimeout: this.configService.get<number>('KAFKA_REQUEST_TIMEOUT', 30000),
+      connectionTimeout: parseInt(this.configService.get<string>('KAFKA_CONNECTION_TIMEOUT', '10000')),
+      requestTimeout: parseInt(this.configService.get<string>('KAFKA_REQUEST_TIMEOUT', '30000')),
     });
 
     this.producer = this.kafka.producer({
-      allowAutoTopicCreation: this.configService.get<boolean>('KAFKA_ALLOW_AUTO_TOPIC_CREATION', false),
+      allowAutoTopicCreation: this.configService.get<string>('KAFKA_ALLOW_AUTO_TOPIC_CREATION', 'false') === 'true',
       transactionTimeout: 30000,
       maxInFlightRequests: 5,
       idempotent: true, // ✅ Prevent duplicates on retry
@@ -130,7 +130,7 @@ export class EventsProducer implements OnModuleInit, OnModuleDestroy {
             },
           },
         ],
-        timeout: this.configService.get<number>('KAFKA_REQUEST_TIMEOUT', 30000),
+        timeout: parseInt(this.configService.get<string>('KAFKA_REQUEST_TIMEOUT', '30000')),
       });
 
       this.logger.debug(`Event sent to topic ${topic}: ${message.event_id || 'unknown'}`);
@@ -165,7 +165,7 @@ export class EventsProducer implements OnModuleInit, OnModuleDestroy {
       const result = await this.producer.send({
         topic,
         messages: kafkaMessages,
-        timeout: this.configService.get<number>('KAFKA_REQUEST_TIMEOUT', 30000),
+        timeout: parseInt(this.configService.get<string>('KAFKA_REQUEST_TIMEOUT', '30000')),
       });
 
       this.logger.log(`Batch of ${messages.length} events sent to topic ${topic}`);
