@@ -3,7 +3,7 @@
 # Script to send 100 test events with diverse parameters
 # Usage: ./scripts/send-test-events.sh
 
-API_URL="http://localhost:3000/api/v1/events/track"
+API_URL="https://kg8sg0sk4cosgw4s4s4kc0og.blocktrend.xyz/api/v1/events/track"
 TOTAL_EVENTS=100
 
 # Arrays of test data
