@@ -8,10 +8,14 @@ export class EventsProducer implements OnModuleInit, OnModuleDestroy {
   private kafka: Kafka;
   private producer: Producer;
   private isConnected = false;
+  private reconnectAttempts = 0;
+  private readonly MAX_RECONNECT_ATTEMPTS: number;
 
   constructor(private configService: ConfigService) {
     const brokers = this.configService.get<string>('KAFKA_BROKER', 'localhost:9092').split(',');
     const clientId = this.configService.get<string>('KAFKA_CLIENT_ID', 'video-recommendation-service');
+
+    this.MAX_RECONNECT_ATTEMPTS = this.configService.get<number>('KAFKA_MAX_RETRIES', 5);
 
     this.kafka = new Kafka({
       clientId,
@@ -19,24 +23,79 @@ export class EventsProducer implements OnModuleInit, OnModuleDestroy {
       retry: {
         initialRetryTime: 100,
         retries: 8,
+        multiplier: 2,
+        maxRetryTime: 30000,
       },
+      connectionTimeout: this.configService.get<number>('KAFKA_CONNECTION_TIMEOUT', 10000),
+      requestTimeout: this.configService.get<number>('KAFKA_REQUEST_TIMEOUT', 30000),
     });
 
     this.producer = this.kafka.producer({
-      allowAutoTopicCreation: true,
+      allowAutoTopicCreation: this.configService.get<boolean>('KAFKA_ALLOW_AUTO_TOPIC_CREATION', false),
       transactionTimeout: 30000,
+      maxInFlightRequests: 5,
+      idempotent: true, // ✅ Prevent duplicates on retry
     });
   }
 
   async onModuleInit() {
-    try {
-      await this.producer.connect();
-      this.isConnected = true;
-      this.logger.log('Kafka producer connected successfully');
-    } catch (error) {
-      this.logger.error(`Failed to connect Kafka producer: ${error.message}`);
-      throw error;
+    await this.connectWithRetry();
+    this.setupEventHandlers();
+  }
+
+  /**
+   * ✅ FIX #1: Auto-reconnection với exponential backoff
+   */
+  private async connectWithRetry(): Promise<void> {
+    const baseDelay = 1000; // 1 second
+
+    while (this.reconnectAttempts < this.MAX_RECONNECT_ATTEMPTS) {
+      try {
+        await this.producer.connect();
+        this.isConnected = true;
+        this.reconnectAttempts = 0;
+        this.logger.log('✅ Kafka producer connected successfully');
+        return;
+      } catch (error) {
+        this.reconnectAttempts++;
+        const delay = Math.min(baseDelay * Math.pow(2, this.reconnectAttempts), 30000);
+        
+        this.logger.warn(
+          `Failed to connect Kafka producer (attempt ${this.reconnectAttempts}/${this.MAX_RECONNECT_ATTEMPTS}): ${error.message}`
+        );
+
+        if (this.reconnectAttempts >= this.MAX_RECONNECT_ATTEMPTS) {
+          this.logger.error('❌ Max retries reached. Producer will not be available.');
+          this.isConnected = false;
+          // Don't throw - allow app to start without Kafka
+          return;
+        }
+
+        this.logger.log(`⏳ Retrying in ${delay}ms...`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
     }
+  }
+
+  /**
+   * ✅ FIX #1: Event handlers for auto-reconnection
+   */
+  private setupEventHandlers(): void {
+    this.producer.on(this.producer.events.DISCONNECT, async () => {
+      this.logger.warn('⚠️ Kafka producer disconnected. Attempting to reconnect...');
+      this.isConnected = false;
+      this.reconnectAttempts = 0;
+      await this.connectWithRetry();
+    });
+
+    this.producer.on(this.producer.events.CONNECT, () => {
+      this.logger.log('✅ Kafka producer reconnected');
+      this.isConnected = true;
+    });
+
+    this.producer.on(this.producer.events.REQUEST_TIMEOUT, (payload) => {
+      this.logger.error(`⏱️ Kafka request timeout: ${JSON.stringify(payload)}`);
+    });
   }
 
   async onModuleDestroy() {
@@ -51,11 +110,10 @@ export class EventsProducer implements OnModuleInit, OnModuleDestroy {
 
   async sendEvent(topic: string, message: any, key?: string): Promise<RecordMetadata[]> {
     if (!this.isConnected) {
-      throw new Error('Kafka producer is not connected');
+      throw new Error('Kafka producer is not connected. Event cannot be sent.');
     }
 
     try {
-      // Use user_id + video_id as key to ensure same user-video events go to same partition
       const messageKey = key || (message.user_id && message.video_id ? `${message.user_id}:${message.video_id}` : message.user_id || null);
       
       const result = await this.producer.send({
@@ -68,12 +126,14 @@ export class EventsProducer implements OnModuleInit, OnModuleDestroy {
             headers: {
               'content-type': 'application/json',
               'event-type': message.event_type || 'unknown',
+              'producer-id': this.configService.get<string>('KAFKA_CLIENT_ID'),
             },
           },
         ],
+        timeout: this.configService.get<number>('KAFKA_REQUEST_TIMEOUT', 30000),
       });
 
-      this.logger.debug(`Event sent to topic ${topic}: ${message.event_id || 'unknown'} with key: ${messageKey}`);
+      this.logger.debug(`Event sent to topic ${topic}: ${message.event_id || 'unknown'}`);
       return result;
     } catch (error) {
       this.logger.error(`Failed to send event to ${topic}: ${error.message}`);
@@ -93,7 +153,6 @@ export class EventsProducer implements OnModuleInit, OnModuleDestroy {
 
     try {
       const kafkaMessages = messages.map((msg) => ({
-        // Use user_id + video_id as key for partition routing
         key: msg.user_id && msg.video_id ? `${msg.user_id}:${msg.video_id}` : msg.user_id || null,
         value: JSON.stringify(msg),
         timestamp: Date.now().toString(),
@@ -106,6 +165,7 @@ export class EventsProducer implements OnModuleInit, OnModuleDestroy {
       const result = await this.producer.send({
         topic,
         messages: kafkaMessages,
+        timeout: this.configService.get<number>('KAFKA_REQUEST_TIMEOUT', 30000),
       });
 
       this.logger.log(`Batch of ${messages.length} events sent to topic ${topic}`);
@@ -127,7 +187,6 @@ export class EventsProducer implements OnModuleInit, OnModuleDestroy {
       await transaction.send({
         topic,
         messages: messages.map((msg) => ({
-          // Use user_id + video_id as key for partition routing
           key: msg.user_id && msg.video_id ? `${msg.user_id}:${msg.video_id}` : msg.user_id || null,
           value: JSON.stringify(msg),
         })),

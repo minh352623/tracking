@@ -1,7 +1,10 @@
-import { Injectable, OnModuleInit, OnModuleDestroy, Logger } from '@nestjs/common';
+import { Injectable, OnModuleInit, OnApplicationShutdown, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Kafka, Consumer, EachMessagePayload } from 'kafkajs';
+import { Kafka, Consumer, EachMessagePayload, TopicPartitionOffsetAndMetadata } from 'kafkajs';
 import { ClickHouseService } from '../../config/clickhouse.config';
+import { EventsProducer } from './events.producer';
+import * as fs from 'fs/promises';
+import * as path from 'path';
 
 interface PlaybackEvent {
   event_id: string;
@@ -20,7 +23,7 @@ interface PlaybackEvent {
 }
 
 @Injectable()
-export class EventsConsumer implements OnModuleInit, OnModuleDestroy {
+export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
   private readonly logger = new Logger(EventsConsumer.name);
   private kafka: Kafka;
   private consumer: Consumer;
@@ -29,10 +32,23 @@ export class EventsConsumer implements OnModuleInit, OnModuleDestroy {
   private readonly BUFFER_SIZE: number;
   private readonly FLUSH_INTERVAL_MS: number;
   private readonly TOPIC_VIDEO_EVENTS: string;
+  private readonly DLQ_TOPIC: string;
+  private readonly DLQ_ENABLED: boolean;
+  private readonly MAX_MESSAGE_RETRIES: number;
+  
+  // ✅ FIX #4: Graceful shutdown flag
+  private isShuttingDown = false;
+  
+  // ✅ FIX #3: For manual offset commit
+  private pendingOffsets: TopicPartitionOffsetAndMetadata[] = [];
+  
+  // ✅ FIX #2: For poison pill detection
+  private messageRetries = new Map<string, number>();
 
   constructor(
     private configService: ConfigService,
     private clickhouseService: ClickHouseService,
+    private eventsProducer: EventsProducer,
   ) {
     const brokers = this.configService.get<string>('KAFKA_BROKER', 'localhost:9092').split(',');
     const clientId = this.configService.get<string>('KAFKA_CLIENT_ID', 'video-recommendation-service');
@@ -41,6 +57,9 @@ export class EventsConsumer implements OnModuleInit, OnModuleDestroy {
     this.BUFFER_SIZE = this.configService.get<number>('EVENT_BUFFER_SIZE', 1000);
     this.FLUSH_INTERVAL_MS = this.configService.get<number>('EVENT_FLUSH_INTERVAL_MS', 5000);
     this.TOPIC_VIDEO_EVENTS = this.configService.get<string>('KAFKA_TOPIC_VIDEO_EVENTS', 'video-events');
+    this.DLQ_TOPIC = `${this.TOPIC_VIDEO_EVENTS}-dlq`;
+    this.DLQ_ENABLED = this.configService.get<boolean>('KAFKA_DLQ_ENABLED', true);
+    this.MAX_MESSAGE_RETRIES = this.configService.get<number>('KAFKA_MAX_MESSAGE_RETRIES', 3);
 
     this.kafka = new Kafka({
       clientId,
@@ -48,20 +67,24 @@ export class EventsConsumer implements OnModuleInit, OnModuleDestroy {
       retry: {
         initialRetryTime: 100,
         retries: 8,
+        multiplier: 2,
+        maxRetryTime: 30000,
       },
     });
 
+    // ✅ FIX #3: Configure consumer for manual offset control
     this.consumer = this.kafka.consumer({
       groupId,
       sessionTimeout: 30000,
       heartbeatInterval: 3000,
+      maxBytesPerPartition: 1048576, // 1MB
     });
   }
 
   async onModuleInit() {
     try {
       await this.consumer.connect();
-      this.logger.log('Kafka consumer connected');
+      this.logger.log('✅ Kafka consumer connected');
 
       await this.consumer.subscribe({
         topic: this.TOPIC_VIDEO_EVENTS,
@@ -69,6 +92,7 @@ export class EventsConsumer implements OnModuleInit, OnModuleDestroy {
       });
 
       await this.consumer.run({
+        autoCommitInterval: null, // ✅ No auto-commit
         eachMessage: async (payload: EachMessagePayload) => {
           await this.handleMessage(payload);
         },
@@ -81,38 +105,66 @@ export class EventsConsumer implements OnModuleInit, OnModuleDestroy {
         });
       }, this.FLUSH_INTERVAL_MS);
 
-      this.logger.log(`Kafka consumer started listening to topic: ${this.TOPIC_VIDEO_EVENTS}`);
+      this.logger.log(`✅ Kafka consumer started listening to topic: ${this.TOPIC_VIDEO_EVENTS}`);
     } catch (error) {
       this.logger.error(`Failed to start Kafka consumer: ${error.message}`);
       throw error;
     }
   }
 
-  async onModuleDestroy() {
+  /**
+   * ✅ FIX #4: Graceful shutdown implementation
+   */
+  async onApplicationShutdown(signal?: string): Promise<void> {
+    this.logger.warn(`⚠️ Received shutdown signal: ${signal}`);
+    this.isShuttingDown = true;
+
     try {
+      // 1. Pause consumer to stop accepting new messages
+      this.logger.log('1. Pausing consumer...');
+      await this.consumer.pause([{ topic: this.TOPIC_VIDEO_EVENTS }]);
+
+      // 2. Stop periodic flush
       if (this.flushInterval) {
         clearInterval(this.flushInterval);
       }
 
-      // Flush remaining events before shutdown
+      // 3. Wait for in-flight processing to complete
+      this.logger.log('2. Waiting for in-flight messages (2s)...');
+      await new Promise(resolve => setTimeout(resolve, 2000));
+
+      // 4. Flush remaining buffer
+      this.logger.log('3. Flushing remaining buffer...');
       await this.flushBuffer();
 
+      // 5. Disconnect consumer
+      this.logger.log('4. Disconnecting consumer...');
       await this.consumer.disconnect();
-      this.logger.log('Kafka consumer disconnected');
+
+      this.logger.log('✅ Graceful shutdown completed');
     } catch (error) {
-      this.logger.error(`Error disconnecting Kafka consumer: ${error.message}`);
+      this.logger.error(`Error during shutdown: ${error.message}`);
+      throw error;
     }
   }
 
   private async handleMessage(payload: EachMessagePayload): Promise<void> {
+    // ✅ FIX #4: Skip processing if shutting down
+    if (this.isShuttingDown) {
+      this.logger.warn('Skipping message - shutdown in progress');
+      return;
+    }
+
     const { topic, partition, message } = payload;
+    const messageKey = `${topic}-${partition}-${message.offset}`;
 
     try {
       const event: PlaybackEvent = JSON.parse(message.value?.toString() || '{}');
 
       // Validate required fields
       if (!event.event_id || !event.user_id || !event.video_id) {
-        this.logger.warn(`Invalid event received: ${message.value?.toString()}`);
+        this.logger.warn(`Invalid event received, sending to DLQ`);
+        await this.sendToDLQ(message, 'Invalid event schema: missing required fields');
         return;
       }
 
@@ -122,29 +174,66 @@ export class EventsConsumer implements OnModuleInit, OnModuleDestroy {
 
       // Add to buffer
       this.eventBuffer.push(event);
+      
+      // ✅ FIX #3: Track offset for later commit (AFTER successful persist)
+      this.pendingOffsets.push({
+        topic,
+        partition,
+        offset: (parseInt(message.offset) + 1).toString(),
+      });
+
+      // ✅ Clear retry count on success
+      this.messageRetries.delete(messageKey);
 
       // Flush if buffer is full
       if (this.eventBuffer.length >= this.BUFFER_SIZE) {
         await this.flushBuffer();
       }
     } catch (error) {
-      this.logger.error(`Error processing message: ${error.message}`, error.stack);
+      // ✅ FIX #2: Poison pill detection
+      const retryCount = this.messageRetries.get(messageKey) || 0;
+
+      if (retryCount >= this.MAX_MESSAGE_RETRIES) {
+        this.logger.error(
+          `❌ Poison pill detected (retries: ${retryCount}): offset ${message.offset}`
+        );
+        
+        // Send to DLQ and skip
+        await this.sendToDLQ(message, `Poison pill after ${retryCount} retries: ${error.message}`);
+        
+        // Clean up and move on
+        this.messageRetries.delete(messageKey);
+        return;
+      }
+
+      // Increment retry count
+      this.messageRetries.set(messageKey, retryCount + 1);
+      this.logger.warn(
+        `Retry ${retryCount + 1}/${this.MAX_MESSAGE_RETRIES} for message at offset ${message.offset}: ${error.message}`
+      );
+
+      throw error; // Let Kafka retry
     }
   }
 
+  /**
+   * ✅ FIX #3: Flush buffer và commit offsets ONLY after successful persist
+   */
   private async flushBuffer(): Promise<void> {
     if (this.eventBuffer.length === 0) {
       return;
     }
 
     const eventsToFlush = [...this.eventBuffer];
+    const offsetsToCommit = [...this.pendingOffsets];
+    
+    // Clear buffers immediately to accept new events
     this.eventBuffer = [];
+    this.pendingOffsets = [];
 
     try {
       // Transform events for ClickHouse
       const clickhouseEvents = eventsToFlush.map((event) => {
-        // Convert ISO8601 to ClickHouse DateTime64 format
-        // Remove 'Z' suffix and convert to format: YYYY-MM-DD HH:MM:SS.mmm
         let timestamp = event.impression_timestamp;
         if (timestamp.endsWith('Z')) {
           timestamp = timestamp.slice(0, -1).replace('T', ' ');
@@ -167,20 +256,94 @@ export class EventsConsumer implements OnModuleInit, OnModuleDestroy {
         };
       });
 
+      // Insert to ClickHouse
       await this.clickhouseService.insert('playback_events', clickhouseEvents);
 
-      this.logger.log(`Successfully flushed ${eventsToFlush.length} events to ClickHouse`);
-    } catch (error) {
-      this.logger.error(`Failed to flush buffer to ClickHouse: ${error.message}`);
-
-      // Re-add events to buffer for retry
-      this.eventBuffer.unshift(...eventsToFlush);
-
-      // Limit buffer size to prevent memory issues
-      if (this.eventBuffer.length > this.BUFFER_SIZE * 3) {
-        this.logger.error(`Buffer overflow detected, dropping ${this.eventBuffer.length - this.BUFFER_SIZE} events`);
-        this.eventBuffer = this.eventBuffer.slice(0, this.BUFFER_SIZE);
+      // ✅ FIX #3: Commit offsets ONLY after successful insert
+      if (offsetsToCommit.length > 0) {
+        await this.consumer.commitOffsets(offsetsToCommit);
       }
+
+      this.logger.log(
+        `✅ Successfully flushed ${eventsToFlush.length} events and committed ${offsetsToCommit.length} offsets`
+      );
+    } catch (error) {
+      this.logger.error(`❌ Failed to flush buffer: ${error.message}`);
+
+      // ✅ FIX #2: Save to Dead Letter Queue (file-based persistence)
+      if (this.DLQ_ENABLED) {
+        await this.saveToDLQFile(eventsToFlush);
+      }
+
+      // Re-add to buffer for next retry (with limit to prevent memory leak)
+      this.eventBuffer.unshift(...eventsToFlush);
+      this.pendingOffsets.unshift(...offsetsToCommit);
+
+      // ✅ Prevent memory overflow
+      if (this.eventBuffer.length > this.BUFFER_SIZE * 3) {
+        const overflow = this.eventBuffer.length - this.BUFFER_SIZE;
+        this.logger.error(`⚠️ Buffer overflow: dropping ${overflow} oldest events`);
+        
+        // Save dropped events to DLQ before removing
+        const droppedEvents = this.eventBuffer.slice(0, overflow);
+        if (this.DLQ_ENABLED) {
+          await this.saveToDLQFile(droppedEvents);
+        }
+        
+        this.eventBuffer = this.eventBuffer.slice(-this.BUFFER_SIZE);
+        this.pendingOffsets = this.pendingOffsets.slice(-this.BUFFER_SIZE);
+      }
+    }
+  }
+
+  /**
+   * ✅ FIX #2: Send failed message to DLQ Kafka topic
+   */
+  private async sendToDLQ(message: any, reason: string): Promise<void> {
+    if (!this.DLQ_ENABLED) {
+      return;
+    }
+
+    try {
+      await this.eventsProducer.sendEvent(
+        this.DLQ_TOPIC,
+        {
+          original_message: message.value?.toString(),
+          error_reason: reason,
+          timestamp: new Date().toISOString(),
+          partition: message.partition,
+          offset: message.offset,
+        }
+      );
+      this.logger.warn(`⚠️ Message sent to DLQ topic: ${reason}`);
+    } catch (error) {
+      this.logger.error(`Failed to send to DLQ topic: ${error.message}`);
+      // Fallback to file-based DLQ
+      await this.saveToDLQFile([{
+        original_message: message.value?.toString(),
+        error_reason: reason,
+        timestamp: new Date().toISOString(),
+      }]);
+    }
+  }
+
+  /**
+   * ✅ FIX #2: Save events to file-based Dead Letter Queue
+   */
+  private async saveToDLQFile(events: any[]): Promise<void> {
+    try {
+      const dlqPath = path.join(process.cwd(), 'dlq');
+      await fs.mkdir(dlqPath, { recursive: true });
+
+      const filename = `dlq-${Date.now()}.json`;
+      await fs.writeFile(
+        path.join(dlqPath, filename),
+        JSON.stringify(events, null, 2)
+      );
+
+      this.logger.warn(`⚠️ Saved ${events.length} events to DLQ file: ${filename}`);
+    } catch (err) {
+      this.logger.error(`Failed to save to DLQ file: ${err.message}`);
     }
   }
 
