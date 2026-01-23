@@ -54,12 +54,12 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
     const clientId = this.configService.get<string>('KAFKA_CLIENT_ID', 'video-recommendation-service');
     const groupId = this.configService.get<string>('KAFKA_GROUP_ID', 'recommendation-consumer-group');
 
-    this.BUFFER_SIZE = this.configService.get<number>('EVENT_BUFFER_SIZE', 1000);
-    this.FLUSH_INTERVAL_MS = this.configService.get<number>('EVENT_FLUSH_INTERVAL_MS', 5000);
+    this.BUFFER_SIZE = parseInt(this.configService.get<string>('EVENT_BUFFER_SIZE', '1000'));
+    this.FLUSH_INTERVAL_MS = parseInt(this.configService.get<string>('EVENT_FLUSH_INTERVAL_MS', '5000'));
     this.TOPIC_VIDEO_EVENTS = this.configService.get<string>('KAFKA_TOPIC_VIDEO_EVENTS', 'video-events');
     this.DLQ_TOPIC = `${this.TOPIC_VIDEO_EVENTS}-dlq`;
-    this.DLQ_ENABLED = this.configService.get<boolean>('KAFKA_DLQ_ENABLED', true);
-    this.MAX_MESSAGE_RETRIES = this.configService.get<number>('KAFKA_MAX_MESSAGE_RETRIES', 3);
+    this.DLQ_ENABLED = this.configService.get<string>('KAFKA_DLQ_ENABLED', 'true') === 'true';
+    this.MAX_MESSAGE_RETRIES = parseInt(this.configService.get<string>('KAFKA_MAX_MESSAGE_RETRIES', '3'));
 
     this.kafka = new Kafka({
       clientId,
