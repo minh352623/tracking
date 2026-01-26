@@ -1,0 +1,57 @@
+
+> video-recommendation-service@1.0.0 start:dev
+> nest start --watch
+
+[2J[3J[H[[90m12:31:11 PM[0m] Starting compilation in watch mode...
+
+[[90m12:31:12 PM[0m] Found 0 errors. Watching for file changes.
+
+(node:54143) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAppModule dependencies initialized[39m[38;5;3m +22ms[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mConfigHostModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDiscoveryModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mConfigModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mConfigModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mScheduleModule dependencies initialized[39m[38;5;3m +0ms[39m
+🔍 ClickHouse Config Debug:
+  CLICKHOUSE_HOST from env: 172.16.12.146
+  CLICKHOUSE_HOST resolved: 172.16.12.146
+  CLICKHOUSE_PORT resolved: 8124
+  CLICKHOUSE_DB resolved: observability
+  CLICKHOUSE_PROTOCOL resolved: http
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[ClickHouseService] [39m[32mClickHouse client initialized for http://172.16.12.146:8124/observability[39m
+🔍 ClickHouse Config Debug:
+  CLICKHOUSE_HOST from env: 172.16.12.146
+  CLICKHOUSE_HOST resolved: 172.16.12.146
+  CLICKHOUSE_PORT resolved: 8124
+  CLICKHOUSE_DB resolved: observability
+  CLICKHOUSE_PROTOCOL resolved: http
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[ClickHouseService] [39m[32mClickHouse client initialized for http://172.16.12.146:8124/observability[39m
+{"level":"WARN","timestamp":"2026-01-26T05:31:13.860Z","logger":"kafkajs","message":"KafkaJS v2.0.0 switched default partitioner. To retain the same partitioning behavior as in previous versions, create the producer with the option \"createPartitioner: Partitioners.LegacyPartitioner\". See the migration guide at https://kafka.js.org/docs/migration-guide-v2.0.0#producer-new-default-partitioner for details. Silence this warning by setting the environment variable \"KAFKAJS_NO_PARTITIONER_WARNING=1\""}
+{"level":"WARN","timestamp":"2026-01-26T05:31:13.863Z","logger":"kafkajs","message":"[Producer] Limiting retries for the idempotent producer may invalidate EoS guarantees"}
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mSessionsModule dependencies initialized[39m[38;5;3m +5ms[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventsModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mEventsController {/api/v1/events}:[39m[38;5;3m +7ms[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/events/track, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/events/track-batch, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:13 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/events/stats, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:14 PM [32m    LOG[39m [38;5;3m[ClickHouseService] [39m[32m✅ ClickHouse connection successful[39m
+(node:54179) TimeoutNegativeWarning: -1769405474315 is a negative number.
+Timeout duration was set to 1.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:14 PM [32m    LOG[39m [38;5;3m[EventsConsumer] [39m[32m✅ Kafka consumer connected[39m
+{"level":"INFO","timestamp":"2026-01-26T05:31:14.542Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"tracking-consumer-group"}
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:15 PM [32m    LOG[39m [38;5;3m[EventsProducer] [39m[32m✅ Kafka producer connected successfully[39m
+{"level":"INFO","timestamp":"2026-01-26T05:31:39.854Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"tracking-consumer-group","memberId":"video-tracking-service-fdac21c1-10ac-4a95-82dd-b50cb5c1ec50","leaderId":"video-tracking-service-6b13b59f-cc2c-4d3b-aca5-3d97f7e7066b","isLeader":false,"memberAssignment":{"video-events":[3,4,7,8,9]},"groupProtocol":"RoundRobinAssigner","duration":25312}
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:39 PM [32m    LOG[39m [38;5;3m[EventsConsumer] [39m[32m✅ Kafka consumer started listening to topic: video-events[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:39 PM [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +22ms[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:39 PM [32m    LOG[39m [38;5;3m[Bootstrap] [39m[32m🚀 Application is running on: http://localhost:3000[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:39 PM [32m    LOG[39m [38;5;3m[Bootstrap] [39m[32m📚 Swagger documentation: http://localhost:3000/api[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:40 PM [32m    LOG[39m [38;5;3m[ClickHouseService] [39m[32m✅ ClickHouse connection successful[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:54 PM [32m    LOG[39m [38;5;3m[EventsProducer] [39m[32mBatch of 1 events sent to topic video-events[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:54 PM [32m    LOG[39m [38;5;3m[EventsService] [39m[32mBatch of 1 events published successfully[39m
+[95m[Nest] 54179  - [39m01/26/2026, 12:31:54 PM [95m  DEBUG[39m [38;5;3m[EventsConsumer] [39m[95mReceived event: 77eb698e-cebd-4e74-b353-5b9d29f2fea3 from video-events[7] @ offset 115[39m
+[95m[Nest] 54179  - [39m01/26/2026, 12:31:55 PM [95m  DEBUG[39m [38;5;3m[ClickHouseService] [39m[95mInserted 1 rows into playback_events[39m
+[32m[Nest] 54179  - [39m01/26/2026, 12:31:55 PM [32m    LOG[39m [38;5;3m[EventsConsumer] [39m[32m✅ Successfully flushed 1 events and committed 1 offsets[39m
