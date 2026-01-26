@@ -19,12 +19,6 @@ async function bootstrap() {
     }),
   );
 
-  // Enable CORS
-  app.enableCors({
-    origin: process.env.CORS_ORIGIN || '*',
-    credentials: true,
-  });
-
   // Swagger API Documentation
   const config = new DocumentBuilder()
     .setTitle('Video Recommendation System API')
