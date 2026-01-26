@@ -1,5 +1,8 @@
-import { IsString, IsEnum, IsNumber, IsUUID, IsOptional, IsDateString, Min, Max } from 'class-validator';
+import { IsString, IsEnum, IsNumber, IsUUID, IsOptional, IsDateString, Min, Max, IsArray, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+
 
 export enum EventType {
   VIEW_START = 'view_start',
@@ -145,6 +148,9 @@ export class TrackBatchEventsDto {
     description: 'Array of events to track',
     type: [TrackEventDto],
   })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => TrackEventDto)
   events: TrackEventDto[];
 }
 
