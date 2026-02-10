@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { ClickHouseService } from '../../config/clickhouse.config';
+import { getReelDuration } from 'src/utils/reels';
 
 interface SessionAggregation {
   session_id: string;
@@ -23,7 +24,7 @@ export class SessionsService {
   private readonly logger = new Logger(SessionsService.name);
   private isAggregating = false;
 
-  constructor(private clickhouseService: ClickHouseService) {}
+  constructor(private clickhouseService: ClickHouseService) { }
 
   @Cron('*/2 * * * *')  // Runs every 2 minutes
   async aggregateSessions() {
@@ -76,7 +77,7 @@ export class SessionsService {
       for (const row of results) {
         const totalWatchTimeMs = parseInt(row.total_watch_time_ms || '0');
         const videoStarted = Boolean(row.last_event);
-        
+
         // Determine exit reason
         let exitReason = 'close_app';
         if (row.last_event === 'view_end') {
@@ -87,13 +88,17 @@ export class SessionsService {
 
         // Calculate effective watch time (simplified: total - pauses)
         const effectiveWatchTimeMs = Math.max(0, totalWatchTimeMs);
-        
+
         // Valid view if watched > 300ms
         const isValidView = totalWatchTimeMs > 300;
 
         // For now, we don't have video duration, so we can't calculate exact completion
         // These will be estimated or left as 0 until video metadata is available
-        const videoDurationMs = 0; // Would come from video metadata
+        let videoDurationMs = 0; // Would come from video metadata
+        if (row.video_id) {
+          const reelDuration = await getReelDuration(row.video_id);
+          videoDurationMs = reelDuration || 0;
+        }
         const watchTimeRatio = videoDurationMs > 0 ? totalWatchTimeMs / videoDurationMs : 0;
         const isFinished = watchTimeRatio >= 0.9;
 
