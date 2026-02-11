@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { ClickHouseService } from '../../config/clickhouse.config';
-import { AverageWatchTime, AverageWatchTimeDocument } from './dto/average-watch-time.schema';
+import { AverageWatchTime, AverageWatchTimeDocument, AverageWatchTimeDto } from './dto/average-watch-time.dto';
 import { CronJob } from 'cron';
 
 @Injectable()
@@ -129,5 +129,21 @@ export class AverageWatchTimeService {
 		]);
 
 		return { data, total };
+	}
+
+	async getAverageWatchTimeNyUserId(userId: string): Promise<[AverageWatchTimeDto | null, Error | null]> {
+		const result = await this.averageWatchTimeModel.findOne({ userId }).exec();
+		if (!result) {
+			return [null, new Error('User not found')];
+		}
+		return [
+			{
+				userId: result.userId,
+				averageWatchTimeMs: result.averageWatchTimeMs,
+				totalDays: result.totalDays,
+				totalAnalysisDays: this.totalAnalysisDays,
+			},
+			null
+		]
 	}
 }
