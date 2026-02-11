@@ -8,4 +8,4 @@ import { ClickHouseService } from '../../config/clickhouse.config';
   providers: [SessionsService, ClickHouseService],
   exports: [SessionsService],
 })
-export class SessionsModule {}
+export class SessionsModule { }

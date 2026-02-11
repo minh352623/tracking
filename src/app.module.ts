@@ -2,9 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { MongooseModule } from '@nestjs/mongoose';
+import { APP_GUARD } from '@nestjs/core';
 import { EventsModule } from './modules/events/events.module';
 import { SessionsModule } from './modules/sessions/sessions.module';
 import { AverageWatchTimeModule } from './modules/average-watch-time/average-watch-time.module';
+import { BasicAuthGuard } from './common/guards/basic-auth.guard';
 
 @Module({
   imports: [
@@ -31,6 +33,13 @@ import { AverageWatchTimeModule } from './modules/average-watch-time/average-wat
     SessionsModule,
     AverageWatchTimeModule,
   ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: BasicAuthGuard,
+    },
+  ],
 })
-export class AppModule {}
+export class AppModule { }
+
 
