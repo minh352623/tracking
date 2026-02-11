@@ -5,8 +5,9 @@ import { AverageWatchTimeService } from "./average-watch-time.service";
 import {
 	AverageWatchTime,
 	AverageWatchTimeSchema,
-} from "./dto/average-watch-time.schema";
+} from "./dto/average-watch-time.dto";
 import { ClickHouseService } from "../../config/clickhouse.config";
+import { AverageWatchTimeController } from "./average-watch-time.controller";
 
 @Module({
 	imports: [
@@ -16,6 +17,7 @@ import { ClickHouseService } from "../../config/clickhouse.config";
 		]),
 	],
 	providers: [AverageWatchTimeService, ClickHouseService],
+	controllers: [AverageWatchTimeController],
 	exports: [AverageWatchTimeService],
 })
 export class AverageWatchTimeModule { }

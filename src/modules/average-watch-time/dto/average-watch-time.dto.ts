@@ -19,3 +19,18 @@ export class AverageWatchTime {
 }
 
 export const AverageWatchTimeSchema = SchemaFactory.createForClass(AverageWatchTime);
+
+export type AverageWatchTimeDto = {
+	userId: string;
+	averageWatchTimeMs: number;
+	totalDays: number;
+	totalAnalysisDays: number;
+}
+
+export type AverageWatchTimeResponseDto = {
+	status: string;
+	data: AverageWatchTimeDto;
+	message: string;
+	success: boolean;
+	statusCode: number;
+}
