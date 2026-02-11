@@ -11,7 +11,7 @@ import {
 @ApiTags('Events')
 @Controller('api/v1/events')
 export class EventsController {
-  constructor(private readonly eventsService: EventsService) {}
+  constructor(private readonly eventsService: EventsService) { }
 
   @Post('track')
   @HttpCode(HttpStatus.ACCEPTED)

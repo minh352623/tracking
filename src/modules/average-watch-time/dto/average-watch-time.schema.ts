@@ -4,18 +4,18 @@ import { Document } from 'mongoose';
 export type AverageWatchTimeDocument = AverageWatchTime & Document;
 
 @Schema({
-  collection: 'average-watch-time',
-  timestamps: true,
+	collection: 'average-watch-time',
+	timestamps: true,
 })
 export class AverageWatchTime {
-  @Prop({ required: true, index: true, unique: true })
-  userId: string;
+	@Prop({ required: true, index: true, unique: true })
+	userId: string;
 
-  @Prop({ required: true, default: 0 })
-  averageWatchTimeMs: number;
+	@Prop({ required: true, default: 0 })
+	averageWatchTimeMs: number;
 
-  @Prop({ required: true, default: 0 })
-  totalDays: number;
+	@Prop({ required: true, default: 0 })
+	totalDays: number;
 }
 
 export const AverageWatchTimeSchema = SchemaFactory.createForClass(AverageWatchTime);
