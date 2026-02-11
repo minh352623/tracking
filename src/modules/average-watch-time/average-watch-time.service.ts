@@ -10,6 +10,7 @@ export class AverageWatchTimeService {
 	private readonly logger = new Logger(AverageWatchTimeService.name);
 	private isProcessing = false;
 	private averageWatchTimeCronTime = process.env.AVERAGE_WATCH_TIME_CRON_TIME || "*/5 * * * *";
+	private totalAnalysisDays = parseInt(process.env.TOTAL_ANALYSIS_DAYS || "7");
 
 	constructor(
 		private readonly clickhouseService: ClickHouseService,
@@ -18,13 +19,16 @@ export class AverageWatchTimeService {
 	) { }
 
 	onModuleInit() {
+		const now = new Date();
+		const defaultEnd = now.toISOString().slice(0, 10);
+		const defaultStart = new Date(now.getTime() - this.totalAnalysisDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 		const job = new CronJob(this.averageWatchTimeCronTime, () => {
-			this.calculateAverageWatchTime();
+			this.calculateAverageWatchTime(defaultStart, defaultEnd);
 		});
 		job.start();
 	}
 
-	async calculateAverageWatchTime() {
+	async calculateAverageWatchTime(startDate: string, endDate: string) {
 		if (this.isProcessing) {
 			this.logger.warn('Average watch time calculation already in progress, skipping...');
 			return;
@@ -34,7 +38,12 @@ export class AverageWatchTimeService {
 		const startTime = Date.now();
 
 		try {
-			this.logger.log('Starting average daily watch time calculation...');
+			// Default: last 30 days if no dates provided
+			const now = new Date();
+			const defaultEnd = endDate || now.toISOString().slice(0, 10);
+			const defaultStart = startDate || new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+			this.logger.log(`Starting average daily watch time calculation from ${defaultStart} to ${defaultEnd}...`);
 
 			// Query ClickHouse: calculate total watch time and number of active days per user
 			const query = `
@@ -43,6 +52,8 @@ export class AverageWatchTimeService {
           sum(total_watch_time_ms) as total_watch_time_ms,
           count(DISTINCT toDate(started_at)) as total_days
         FROM watch_sessions
+        WHERE toDate(started_at) >= '${defaultStart}'
+          AND toDate(started_at) <= '${defaultEnd}'
         GROUP BY user_id
         HAVING total_days > 0
       `;
