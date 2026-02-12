@@ -199,3 +199,217 @@ Timeout duration was set to 1.
 [32m[Nest] 21456  - [39m01/26/2026, 1:46:28 PM [32m    LOG[39m [38;5;3m[EventsConsumer] [39m[32m✅ Kafka consumer connected[39m
 {"level":"INFO","timestamp":"2026-01-26T06:46:28.614Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"tracking-consumer-group"}
 [32m[Nest] 21456  - [39m01/26/2026, 1:46:28 PM [32m    LOG[39m [38;5;3m[EventsProducer] [39m[32m✅ Kafka producer connected successfully[39m
+{"level":"INFO","timestamp":"2026-01-26T06:46:52.227Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"tracking-consumer-group","memberId":"video-tracking-service-112c08e3-4ae7-43fb-9494-9bb2339a11c0","leaderId":"video-tracking-service-4dd72dc6-88e7-471f-b6ec-56c8cf0053c7","isLeader":false,"memberAssignment":{"video-events":[0,1,2,5,6]},"groupProtocol":"RoundRobinAssigner","duration":23613}
+[32m[Nest] 21456  - [39m01/26/2026, 1:46:52 PM [32m    LOG[39m [38;5;3m[EventsConsumer] [39m[32m✅ Kafka consumer started listening to topic: video-events[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:46:52 PM [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +18ms[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:46:52 PM [32m    LOG[39m [38;5;3m[Bootstrap] [39m[32m🚀 Application is running on: http://localhost:3000[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:46:52 PM [32m    LOG[39m [38;5;3m[Bootstrap] [39m[32m📚 Swagger documentation: http://localhost:3000/api[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:46:52 PM [32m    LOG[39m [38;5;3m[ClickHouseService] [39m[32m✅ ClickHouse connection successful[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:48:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:48:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mProcessing 1 sessions...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:48:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mAll sessions already exist, skipping insert[39m
+{"level":"ERROR","timestamp":"2026-01-26T06:48:25.241Z","logger":"kafkajs","message":"[Connection] Response Heartbeat(key: 12, version: 3)","broker":"172.16.12.105:19092","clientId":"video-tracking-service","error":"The group is rebalancing, so a rejoin is needed","correlationId":24,"size":10}
+{"level":"ERROR","timestamp":"2026-01-26T06:48:25.465Z","logger":"kafkajs","message":"[Connection] Response Heartbeat(key: 12, version: 3)","broker":"172.16.12.105:19092","clientId":"video-tracking-service","error":"The group is rebalancing, so a rejoin is needed","correlationId":25,"size":10}
+{"level":"ERROR","timestamp":"2026-01-26T06:48:25.679Z","logger":"kafkajs","message":"[Connection] Response Heartbeat(key: 12, version: 3)","broker":"172.16.12.105:19092","clientId":"video-tracking-service","error":"The group is rebalancing, so a rejoin is needed","correlationId":26,"size":10}
+{"level":"ERROR","timestamp":"2026-01-26T06:48:25.894Z","logger":"kafkajs","message":"[Connection] Response Heartbeat(key: 12, version: 3)","broker":"172.16.12.105:19092","clientId":"video-tracking-service","error":"The group is rebalancing, so a rejoin is needed","correlationId":27,"size":10}
+{"level":"ERROR","timestamp":"2026-01-26T06:48:26.108Z","logger":"kafkajs","message":"[Connection] Response Heartbeat(key: 12, version: 3)","broker":"172.16.12.105:19092","clientId":"video-tracking-service","error":"The group is rebalancing, so a rejoin is needed","correlationId":28,"size":10}
+{"level":"WARN","timestamp":"2026-01-26T06:48:26.108Z","logger":"kafkajs","message":"[Runner] The group is rebalancing, re-joining","groupId":"tracking-consumer-group","memberId":"video-tracking-service-112c08e3-4ae7-43fb-9494-9bb2339a11c0","error":"The group is rebalancing, so a rejoin is needed"}
+{"level":"INFO","timestamp":"2026-01-26T06:48:27.329Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"tracking-consumer-group","memberId":"video-tracking-service-112c08e3-4ae7-43fb-9494-9bb2339a11c0","leaderId":"video-tracking-service-4dd72dc6-88e7-471f-b6ec-56c8cf0053c7","isLeader":false,"memberAssignment":{"video-events":[1,2,3,4]},"groupProtocol":"RoundRobinAssigner","duration":1221}
+{"level":"ERROR","timestamp":"2026-01-26T06:49:21.921Z","logger":"kafkajs","message":"[Connection] Response Heartbeat(key: 12, version: 3)","broker":"172.16.12.105:19092","clientId":"video-tracking-service","error":"The group is rebalancing, so a rejoin is needed","correlationId":44,"size":10}
+{"level":"ERROR","timestamp":"2026-01-26T06:49:22.132Z","logger":"kafkajs","message":"[Connection] Response Heartbeat(key: 12, version: 3)","broker":"172.16.12.105:19092","clientId":"video-tracking-service","error":"The group is rebalancing, so a rejoin is needed","correlationId":45,"size":10}
+{"level":"ERROR","timestamp":"2026-01-26T06:49:22.345Z","logger":"kafkajs","message":"[Connection] Response Heartbeat(key: 12, version: 3)","broker":"172.16.12.105:19092","clientId":"video-tracking-service","error":"The group is rebalancing, so a rejoin is needed","correlationId":46,"size":10}
+{"level":"ERROR","timestamp":"2026-01-26T06:49:22.556Z","logger":"kafkajs","message":"[Connection] Response Heartbeat(key: 12, version: 3)","broker":"172.16.12.105:19092","clientId":"video-tracking-service","error":"The group is rebalancing, so a rejoin is needed","correlationId":47,"size":10}
+{"level":"WARN","timestamp":"2026-01-26T06:49:22.556Z","logger":"kafkajs","message":"[Runner] The group is rebalancing, re-joining","groupId":"tracking-consumer-group","memberId":"video-tracking-service-112c08e3-4ae7-43fb-9494-9bb2339a11c0","error":"The group is rebalancing, so a rejoin is needed"}
+{"level":"INFO","timestamp":"2026-01-26T06:49:23.320Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"tracking-consumer-group","memberId":"video-tracking-service-112c08e3-4ae7-43fb-9494-9bb2339a11c0","leaderId":"video-tracking-service-4f31cb7f-ea70-4900-ad0c-f41e787d22b8","isLeader":false,"memberAssignment":{"video-events":[0,1,2,5,6]},"groupProtocol":"RoundRobinAssigner","duration":764}
+[32m[Nest] 21456  - [39m01/26/2026, 1:50:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:50:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mProcessing 1 sessions...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:50:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mAll sessions already exist, skipping insert[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:52:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:52:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mProcessing 1 sessions...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:52:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mAll sessions already exist, skipping insert[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:54:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:54:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mProcessing 1 sessions...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:54:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mAll sessions already exist, skipping insert[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:56:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:56:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mProcessing 1 sessions...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:56:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mAll sessions already exist, skipping insert[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:58:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:58:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mProcessing 1 sessions...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 1:58:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mAll sessions already exist, skipping insert[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:00:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:00:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mProcessing 1 sessions...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:00:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mAll sessions already exist, skipping insert[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:02:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:02:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mProcessing 1 sessions...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:02:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mAll sessions already exist, skipping insert[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:04:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:04:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mProcessing 1 sessions...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:04:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mAll sessions already exist, skipping insert[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:06:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:06:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mProcessing 1 sessions...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:06:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mAll sessions already exist, skipping insert[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:08:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:08:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mProcessing 1 sessions...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:08:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mAll sessions already exist, skipping insert[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:10:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:10:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:12:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:12:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:14:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:14:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:16:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:16:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:18:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:18:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:20:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:20:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:22:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:22:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:24:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:24:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:26:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:26:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:28:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:28:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:30:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:30:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:32:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:32:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:34:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:34:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:36:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:36:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:38:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:38:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:40:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:40:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:42:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:42:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:44:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:44:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:46:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:46:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:48:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:48:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:50:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:50:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:52:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:52:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:54:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:54:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:56:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:56:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:58:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 2:58:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:00:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:00:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:02:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:02:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:04:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:04:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:06:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:06:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:08:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:08:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:10:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:10:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:12:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:12:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:14:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:14:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:16:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:16:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:18:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:18:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:20:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:20:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:22:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:22:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:24:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:24:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:26:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:26:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:28:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:28:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:30:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:30:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:32:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:32:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:34:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:34:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:36:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:36:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:38:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:38:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:40:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:40:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:42:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:42:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:44:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:44:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:46:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:46:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:48:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:48:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:50:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:50:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:52:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:52:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:54:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:54:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:56:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:56:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:58:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 3:58:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:00:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:00:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:02:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:02:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:04:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:04:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:06:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:06:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:08:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:08:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:10:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:10:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:12:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:12:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:14:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:14:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:16:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:16:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:18:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:18:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:20:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:20:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:22:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:22:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:24:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:24:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:26:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:26:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:28:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:28:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:30:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:30:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:32:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:32:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:34:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:34:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:36:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:36:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:38:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:38:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:40:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:40:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:42:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:42:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:44:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:44:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:46:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:46:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:48:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:48:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:50:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mStarting session aggregation...[39m
+[32m[Nest] 21456  - [39m01/26/2026, 4:50:00 PM [32m    LOG[39m [38;5;3m[SessionsService] [39m[32mNo sessions to aggregate[39m
