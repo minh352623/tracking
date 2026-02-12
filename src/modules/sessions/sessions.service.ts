@@ -1,6 +1,8 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
-import { ClickHouseService } from '../../config/clickhouse.config';
+import { Injectable, Logger } from "@nestjs/common";
+import { Cron } from "@nestjs/schedule";
+import { ClickHouseService } from "../../config/clickhouse.config";
+import { getReelDuration } from "src/utils/reels";
+import { CronJob } from 'cron';
 
 interface SessionAggregation {
   session_id: string;
@@ -22,13 +24,22 @@ interface SessionAggregation {
 export class SessionsService {
   private readonly logger = new Logger(SessionsService.name);
   private isAggregating = false;
+  private sesionCronTime = process.env.SESSION_CRON_TIME || "*/5 * * * *";
+  private sessionAggregationLookback = process.env.AGGREGATE_SESSION_INTERVAL_MINUTE || "10";
+  private getSessionStatsIntervalHour = process.env.GET_SESSION_STATS_INTERVAL_HOUR || "24";
+  constructor(private clickhouseService: ClickHouseService) { }
 
-  constructor(private clickhouseService: ClickHouseService) {}
+  onModuleInit() {
+    const job = new CronJob(this.sesionCronTime, () => {
+      this.aggregateSessions();
+    });
+    job.start();
+  }
 
-  @Cron('*/2 * * * *')  // Runs every 2 minutes
+
   async aggregateSessions() {
     if (this.isAggregating) {
-      this.logger.warn('Session aggregation already in progress, skipping...');
+      this.logger.warn("Session aggregation already in progress, skipping...");
       return;
     }
 
@@ -36,7 +47,7 @@ export class SessionsService {
     const startTime = Date.now();
 
     try {
-      this.logger.log('Starting session aggregation...');
+      this.logger.log("Starting session aggregation...");
 
       // Query to aggregate sessions from last 10 minutes (overlap to catch late events)
       const query = `
@@ -55,7 +66,7 @@ export class SessionsService {
           argMax(event_type, impression_timestamp) as last_event,
           countIf(event_type IN ('like', 'share', 'comment')) > 0 as has_engagement
         FROM playback_events
-        WHERE impression_timestamp >= now() - INTERVAL 10 MINUTE
+        WHERE impression_timestamp >= now() - INTERVAL ${this.sessionAggregationLookback} MINUTE
           AND impression_timestamp < now()
         GROUP BY session_id, user_id, video_id
         HAVING countIf(event_type IN ('view_start', 'view_end')) > 0
@@ -64,7 +75,7 @@ export class SessionsService {
       const results = await this.clickhouseService.query<any>(query);
 
       if (results.length === 0) {
-        this.logger.log('No sessions to aggregate');
+        this.logger.log("No sessions to aggregate");
         return;
       }
 
@@ -74,41 +85,47 @@ export class SessionsService {
       const sessions: any[] = [];
 
       for (const row of results) {
-        const totalWatchTimeMs = parseInt(row.total_watch_time_ms || '0');
+        const totalWatchTimeMs = parseInt(row.total_watch_time_ms || "0");
         const videoStarted = Boolean(row.last_event);
-        
+
         // Determine exit reason
-        let exitReason = 'close_app';
-        if (row.last_event === 'view_end') {
-          exitReason = 'end_video';
-        } else if (row.last_event === 'scroll_pass') {
-          exitReason = 'scroll';
+        let exitReason = "close_app";
+        if (row.last_event === "view_end") {
+          exitReason = "end_video";
+        } else if (row.last_event === "scroll_pass") {
+          exitReason = "scroll";
         }
 
         // Calculate effective watch time (simplified: total - pauses)
         const effectiveWatchTimeMs = Math.max(0, totalWatchTimeMs);
-        
+
         // Valid view if watched > 300ms
         const isValidView = totalWatchTimeMs > 300;
 
         // For now, we don't have video duration, so we can't calculate exact completion
         // These will be estimated or left as 0 until video metadata is available
-        const videoDurationMs = 0; // Would come from video metadata
-        const watchTimeRatio = videoDurationMs > 0 ? totalWatchTimeMs / videoDurationMs : 0;
+        let videoDurationMs = 0; // Would come from video metadata
+        if (row.video_id) {
+          const reelDuration = await getReelDuration(row.video_id);
+          videoDurationMs = reelDuration || 0;
+        }
+        const watchTimeRatio =
+          videoDurationMs > 0 ? totalWatchTimeMs / videoDurationMs : 0;
         const isFinished = watchTimeRatio >= 0.9;
 
         // Transform timestamps from ClickHouse format
         // ClickHouse returns: "2026-01-21 09:30:00.000" or similar
         // We need format: "2026-01-21 09:30:00" (without milliseconds for DateTime type)
         const transformTimestamp = (ts: any): string => {
-          if (!ts) return new Date().toISOString().slice(0, 19).replace('T', ' ');
+          if (!ts)
+            return new Date().toISOString().slice(0, 19).replace("T", " ");
           const tsStr = String(ts);
           // If it has ISO format (with T), convert to YYYY-MM-DD HH:MM:SS
-          if (tsStr.includes('T')) {
-            return tsStr.slice(0, 19).replace('T', ' ');
+          if (tsStr.includes("T")) {
+            return tsStr.slice(0, 19).replace("T", " ");
           }
           // Remove milliseconds if present (e.g., "2026-01-21 09:30:00.000" -> "2026-01-21 09:30:00")
-          return tsStr.replace(/\.\d{3}$/, '');
+          return tsStr.replace(/\.\d{3}$/, "");
         };
 
         sessions.push({
@@ -121,9 +138,9 @@ export class SessionsService {
           is_finished: isFinished,
           video_duration_ms: videoDurationMs,
           effective_watch_time_ms: effectiveWatchTimeMs,
-          num_pauses: parseInt(row.num_pauses || '0'),
-          num_resumes: parseInt(row.num_resumes || '0'),
-          num_seeks: parseInt(row.num_seeks || '0'),
+          num_pauses: parseInt(row.num_pauses || "0"),
+          num_resumes: parseInt(row.num_resumes || "0"),
+          num_seeks: parseInt(row.num_seeks || "0"),
           num_replays: 0, // Would need separate tracking
           scrolled_in: Boolean(row.scrolled_in),
           scrolled_out: Boolean(row.scrolled_out),
@@ -138,12 +155,17 @@ export class SessionsService {
       // Filter out sessions that already exist
       if (sessions.length > 0) {
         // Get list of existing session IDs
-        const sessionIds = sessions.map(s => s.session_id);
-        const placeholders = sessionIds.map((_, i) => `{id_${i}:String}`).join(',');
-        const params = sessionIds.reduce((acc, id, i) => {
-          acc[`id_${i}`] = id;
-          return acc;
-        }, {} as Record<string, string>);
+        const sessionIds = sessions.map((s) => s.session_id);
+        const placeholders = sessionIds
+          .map((_, i) => `{id_${i}:String}`)
+          .join(",");
+        const params = sessionIds.reduce(
+          (acc, id, i) => {
+            acc[`id_${i}`] = id;
+            return acc;
+          },
+          {} as Record<string, string>,
+        );
 
         const existingSessionsQuery = `
           SELECT DISTINCT session_id 
@@ -151,27 +173,30 @@ export class SessionsService {
           WHERE session_id IN (${placeholders})
         `;
 
-        const existingSessions = await this.clickhouseService.query<{ session_id: string }>(
-          existingSessionsQuery,
-          params
+        const existingSessions = await this.clickhouseService.query<{
+          session_id: string;
+        }>(existingSessionsQuery, params);
+
+        const existingSessionIds = new Set(
+          existingSessions.map((s) => s.session_id),
+        );
+        const newSessions = sessions.filter(
+          (s) => !existingSessionIds.has(s.session_id),
         );
 
-        const existingSessionIds = new Set(existingSessions.map(s => s.session_id));
-        const newSessions = sessions.filter(s => !existingSessionIds.has(s.session_id));
-
         if (newSessions.length === 0) {
-          this.logger.log('All sessions already exist, skipping insert');
+          this.logger.log("All sessions already exist, skipping insert");
           return;
         }
 
         if (existingSessionIds.size > 0) {
           this.logger.log(
-            `Filtered out ${existingSessionIds.size} existing sessions, inserting ${newSessions.length} new sessions`
+            `Filtered out ${existingSessionIds.size} existing sessions, inserting ${newSessions.length} new sessions`,
           );
         }
 
         // Insert only new sessions
-        await this.clickhouseService.insert('watch_sessions', newSessions);
+        await this.clickhouseService.insert("watch_sessions", newSessions);
 
         const duration = Date.now() - startTime;
         this.logger.log(
@@ -179,7 +204,10 @@ export class SessionsService {
         );
       }
     } catch (error) {
-      this.logger.error(`Session aggregation failed: ${error.message}`, error.stack);
+      this.logger.error(
+        `Session aggregation failed: ${error.message}`,
+        error.stack,
+      );
     } finally {
       this.isAggregating = false;
     }
@@ -196,7 +224,7 @@ export class SessionsService {
           countIf(is_valid_view = true) as valid_views,
           countIf(has_engagement = true) as engaged_sessions
         FROM watch_sessions
-        WHERE created_at >= now() - INTERVAL 24 HOUR
+        WHERE created_at >= now() - INTERVAL ${this.getSessionStatsIntervalHour} HOUR
       `;
 
       const result = await this.clickhouseService.query(query);

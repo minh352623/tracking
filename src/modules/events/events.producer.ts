@@ -59,7 +59,7 @@ export class EventsProducer implements OnModuleInit, OnModuleDestroy {
       } catch (error) {
         this.reconnectAttempts++;
         const delay = Math.min(baseDelay * Math.pow(2, this.reconnectAttempts), 30000);
-        
+
         this.logger.warn(
           `Failed to connect Kafka producer (attempt ${this.reconnectAttempts}/${this.MAX_RECONNECT_ATTEMPTS}): ${error.message}`
         );
@@ -115,7 +115,7 @@ export class EventsProducer implements OnModuleInit, OnModuleDestroy {
 
     try {
       const messageKey = key || (message.user_id && message.video_id ? `${message.user_id}:${message.video_id}` : message.user_id || null);
-      
+
       const result = await this.producer.send({
         topic,
         messages: [
