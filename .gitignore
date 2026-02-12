@@ -5,3 +5,4 @@ dist
 
 # Dead Letter Queue - failed events
 dlq/*.json
+.agent
