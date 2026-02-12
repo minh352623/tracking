@@ -1,4 +1,4 @@
-import { Controller, Post, Body, HttpCode, HttpStatus, Get, Param, Query } from '@nestjs/common';
+import { Controller, Post, Body, HttpCode, HttpStatus, Get, Param, Query, HttpException } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBasicAuth } from '@nestjs/swagger';
 import { AverageWatchTimeService } from './average-watch-time.service';
 import { AverageWatchTimeDto, AverageWatchTimeResponseDto, AverageWatchTimeResponseDtoArray } from './dto/average-watch-time.dto';
@@ -10,7 +10,6 @@ export class AverageWatchTimeController {
 	constructor(private readonly eventsService: AverageWatchTimeService) { }
 
 	@Get('users')
-	@HttpCode(HttpStatus.ACCEPTED)
 	@ApiOperation({ summary: 'Get average watch time' })
 	@ApiResponse({
 		status: 200,
@@ -23,13 +22,13 @@ export class AverageWatchTimeController {
 			const userIdsArray = JSON.parse(userIds);
 			const [result, error] = await this.eventsService.getAllAverageWatchTimeUsers(userIdsArray);
 			if (error) {
-				return {
+				throw new HttpException({
 					status: 'error',
 					data: null,
 					message: error.message,
 					success: false,
 					statusCode: 400
-				}
+				}, HttpStatus.BAD_REQUEST)
 			}
 			return {
 				status: 'success',
@@ -39,18 +38,17 @@ export class AverageWatchTimeController {
 				statusCode: 200
 			}
 		} catch (error) {
-			return {
+			throw new HttpException({
 				status: 'error',
 				data: null,
 				message: 'Internal server error',
 				success: false,
 				statusCode: 500
-			}
+			}, HttpStatus.INTERNAL_SERVER_ERROR)
 		}
 	}
 
 	@Get(':userId')
-	@HttpCode(HttpStatus.ACCEPTED)
 	@ApiOperation({ summary: 'Get average watch time' })
 	@ApiResponse({
 		status: 200,
@@ -62,13 +60,13 @@ export class AverageWatchTimeController {
 		try {
 			const [result, error] = await this.eventsService.getAverageWatchTimeByUserId(userId);
 			if (error) {
-				return {
+				throw new HttpException({
 					status: 'error',
 					data: null,
 					message: error.message,
 					success: false,
 					statusCode: 400
-				}
+				}, HttpStatus.BAD_REQUEST)
 			}
 			return {
 				status: 'success',
@@ -78,13 +76,13 @@ export class AverageWatchTimeController {
 				statusCode: 200
 			}
 		} catch (error) {
-			return {
+			throw new HttpException({
 				status: 'error',
 				data: null,
 				message: 'Internal server error',
 				success: false,
 				statusCode: 500
-			}
+			}, HttpStatus.INTERNAL_SERVER_ERROR)
 		}
 	}
 }
