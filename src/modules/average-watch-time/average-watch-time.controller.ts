@@ -1,9 +1,10 @@
 import { Controller, Post, Body, HttpCode, HttpStatus, Get, Param } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBasicAuth } from '@nestjs/swagger';
 import { AverageWatchTimeService } from './average-watch-time.service';
 import { AverageWatchTimeDto, AverageWatchTimeResponseDto } from './dto/average-watch-time.dto';
 
 @ApiTags('Average Watch Time')
+@ApiBasicAuth('basic-auth')
 @Controller('api/v1/average-watch-time')
 export class AverageWatchTimeController {
 	constructor(private readonly eventsService: AverageWatchTimeService) { }

@@ -35,13 +35,13 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
   private readonly DLQ_TOPIC: string;
   private readonly DLQ_ENABLED: boolean;
   private readonly MAX_MESSAGE_RETRIES: number;
-  
+
   // ✅ FIX #4: Graceful shutdown flag
   private isShuttingDown = false;
-  
+
   // ✅ FIX #3: For manual offset commit
   private pendingOffsets: TopicPartitionOffsetAndMetadata[] = [];
-  
+
   // ✅ FIX #2: For poison pill detection
   private messageRetries = new Map<string, number>();
 
@@ -174,7 +174,7 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
 
       // Add to buffer
       this.eventBuffer.push(event);
-      
+
       // ✅ FIX #3: Track offset for later commit (AFTER successful persist)
       this.pendingOffsets.push({
         topic,
@@ -197,10 +197,10 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
         this.logger.error(
           `❌ Poison pill detected (retries: ${retryCount}): offset ${message.offset}`
         );
-        
+
         // Send to DLQ and skip
         await this.sendToDLQ(message, `Poison pill after ${retryCount} retries: ${error.message}`);
-        
+
         // Clean up and move on
         this.messageRetries.delete(messageKey);
         return;
@@ -226,7 +226,7 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
 
     const eventsToFlush = [...this.eventBuffer];
     const offsetsToCommit = [...this.pendingOffsets];
-    
+
     // Clear buffers immediately to accept new events
     this.eventBuffer = [];
     this.pendingOffsets = [];
@@ -283,13 +283,13 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
       if (this.eventBuffer.length > this.BUFFER_SIZE * 3) {
         const overflow = this.eventBuffer.length - this.BUFFER_SIZE;
         this.logger.error(`⚠️ Buffer overflow: dropping ${overflow} oldest events`);
-        
+
         // Save dropped events to DLQ before removing
         const droppedEvents = this.eventBuffer.slice(0, overflow);
         if (this.DLQ_ENABLED) {
           await this.saveToDLQFile(droppedEvents);
         }
-        
+
         this.eventBuffer = this.eventBuffer.slice(-this.BUFFER_SIZE);
         this.pendingOffsets = this.pendingOffsets.slice(-this.BUFFER_SIZE);
       }
