@@ -24,6 +24,14 @@ async function bootstrap() {
     .setTitle('Video Recommendation System API')
     .setDescription('API for tracking video events and getting personalized recommendations')
     .setVersion('1.0')
+    .addBasicAuth(
+      {
+        type: 'http',
+        scheme: 'basic',
+        description: 'Enter your username and password',
+      },
+      'basic-auth',
+    )
     .addTag('Events', 'Event tracking endpoints')
     .addTag('Recommendations', 'Recommendation endpoints')
     .addTag('Health', 'Health check endpoints')

@@ -19,11 +19,18 @@ import { BasicAuthGuard } from './common/guards/basic-auth.guard';
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => {
-        const uri = configService.get<string>('MONGO_URL');
+        const uri = configService.get<string>('MONGO_URI');
+        const dbName = configService.get<string>('MONGO_DB_NAME');
+        if (!uri) {
+          throw new Error('MONGO_URL is not defined');
+        }
+        if (!dbName) {
+          throw new Error('MONGO_DB_NAME is not defined');
+        }
         console.log('🔍 MongoDB URI:', uri ? 'Found' : 'NOT FOUND (undefined)');
         return {
           uri,
-          dbName: 'analytics-watch-time',
+          dbName,
         };
       },
       inject: [ConfigService],
