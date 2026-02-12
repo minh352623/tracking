@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpCode, HttpStatus, Get } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBasicAuth } from '@nestjs/swagger';
 import { EventsService } from './events.service';
 import {
   TrackEventDto,
@@ -9,6 +9,7 @@ import {
 } from './dto/track-event.dto';
 
 @ApiTags('Events')
+@ApiBasicAuth('basic-auth')
 @Controller('api/v1/events')
 export class EventsController {
   constructor(private readonly eventsService: EventsService) { }
