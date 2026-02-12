@@ -196,7 +196,6 @@ export class SessionsService {
         }
 
         // Insert only new sessions
-        console.log("DEBUGGG")
         await this.clickhouseService.insert("watch_sessions", newSessions);
 
         const duration = Date.now() - startTime;
