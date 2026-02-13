@@ -6,6 +6,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { EventsModule } from './modules/events/events.module';
 import { SessionsModule } from './modules/sessions/sessions.module';
 import { AverageWatchTimeModule } from './modules/average-watch-time/average-watch-time.module';
+import { ViewCalculationModule } from './modules/view-calculation/view-calculation.module';
 import { BasicAuthGuard } from './common/guards/basic-auth.guard';
 
 @Module({
@@ -39,6 +40,7 @@ import { BasicAuthGuard } from './common/guards/basic-auth.guard';
     EventsModule,
     SessionsModule,
     AverageWatchTimeModule,
+    ViewCalculationModule,
   ],
   providers: [
     {
