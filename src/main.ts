@@ -35,6 +35,8 @@ async function bootstrap() {
     .addTag('Events', 'Event tracking endpoints')
     .addTag('Recommendations', 'Recommendation endpoints')
     .addTag('Health', 'Health check endpoints')
+    .addTag('DLQ Management', 'Dead Letter Queue management - retry, list, delete failed events')
+    .addTag('Tracing', 'OpenTelemetry-compatible tracing - debug event flow end-to-end')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Kafka, Consumer, EachMessagePayload, TopicPartitionOffsetAndMetadata } from 'kafkajs';
 import { ClickHouseService } from '../../config/clickhouse.config';
 import { EventsProducer } from './events.producer';
+import { TracingService, Span } from '../../common/tracing/tracing.service';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 
@@ -45,10 +46,14 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
   // ✅ FIX #2: For poison pill detection
   private messageRetries = new Map<string, number>();
 
+  // ✅ TRACING: Track traceIds for buffered events
+  private bufferTraceIds: string[] = [];
+
   constructor(
     private configService: ConfigService,
     private clickhouseService: ClickHouseService,
     private eventsProducer: EventsProducer,
+    private tracingService: TracingService,
   ) {
     const brokers = this.configService.get<string>('KAFKA_BROKER', 'localhost:9092').split(',');
     const clientId = this.configService.get<string>('KAFKA_CLIENT_ID', 'video-recommendation-service');
@@ -158,22 +163,56 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
     const { topic, partition, message } = payload;
     const messageKey = `${topic}-${partition}-${message.offset}`;
 
+    // ✅ TRACING: Extract trace context from Kafka message headers
+    const traceContext = this.tracingService.extractFromKafkaHeaders(
+      message.headers as Record<string, Buffer | string | undefined>,
+    );
+    const traceId = traceContext?.traceId || this.tracingService.generateTraceId();
+    const parentSpanId = traceContext?.spanId;
+
+    // Start a consumer span (child of producer span)
+    const span: Span = this.tracingService.startSpan(
+      traceId,
+      'kafka.consume',
+      parentSpanId,
+      {
+        'messaging.system': 'kafka',
+        'messaging.source': topic,
+        'messaging.operation': 'receive',
+        'messaging.kafka.partition': partition,
+        'messaging.kafka.offset': message.offset,
+      },
+    );
+
     try {
       const event: PlaybackEvent = JSON.parse(message.value?.toString() || '{}');
 
       // Validate required fields
       if (!event.event_id || !event.user_id || !event.video_id) {
-        this.logger.warn(`Invalid event received, sending to DLQ`);
-        await this.sendToDLQ(message, 'Invalid event schema: missing required fields');
+        this.logger.warn(`[TRACE:${traceId}] Invalid event received, sending to DLQ`);
+        this.tracingService.addSpanEvent(span, 'validation_failed', {
+          reason: 'missing required fields',
+        });
+        await this.sendToDLQ(message, 'Invalid event schema: missing required fields', traceId);
+        this.tracingService.endSpan(span, 'ERROR', 'Invalid event schema');
         return;
       }
 
+      this.tracingService.addSpanAttributes(span, {
+        'event.id': event.event_id,
+        'event.type': event.event_type,
+        'event.user_id': event.user_id,
+        'event.video_id': event.video_id,
+        'event.session_id': event.session_id,
+      });
+
       this.logger.debug(
-        `Received event: ${event.event_id} from ${topic}[${partition}] @ offset ${message.offset}`,
+        `[TRACE:${traceId}] Received event: ${event.event_id} from ${topic}[${partition}] @ offset ${message.offset}`,
       );
 
       // Add to buffer
       this.eventBuffer.push(event);
+      this.bufferTraceIds.push(traceId);
 
       // ✅ FIX #3: Track offset for later commit (AFTER successful persist)
       this.pendingOffsets.push({
@@ -185,6 +224,12 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
       // ✅ Clear retry count on success
       this.messageRetries.delete(messageKey);
 
+      this.tracingService.addSpanEvent(span, 'buffered', {
+        bufferSize: this.eventBuffer.length,
+        bufferCapacity: this.BUFFER_SIZE,
+      });
+      this.tracingService.endSpan(span, 'OK');
+
       // Flush if buffer is full
       if (this.eventBuffer.length >= this.BUFFER_SIZE) {
         await this.flushBuffer();
@@ -195,23 +240,30 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
 
       if (retryCount >= this.MAX_MESSAGE_RETRIES) {
         this.logger.error(
-          `❌ Poison pill detected (retries: ${retryCount}): offset ${message.offset}`
+          `[TRACE:${traceId}] ❌ Poison pill detected (retries: ${retryCount}): offset ${message.offset}`
         );
 
+        this.tracingService.addSpanEvent(span, 'poison_pill_detected', {
+          retryCount,
+          offset: message.offset,
+        });
+
         // Send to DLQ and skip
-        await this.sendToDLQ(message, `Poison pill after ${retryCount} retries: ${error.message}`);
+        await this.sendToDLQ(message, `Poison pill after ${retryCount} retries: ${error.message}`, traceId);
 
         // Clean up and move on
         this.messageRetries.delete(messageKey);
+        this.tracingService.endSpan(span, 'ERROR', `Poison pill: ${error.message}`);
         return;
       }
 
       // Increment retry count
       this.messageRetries.set(messageKey, retryCount + 1);
       this.logger.warn(
-        `Retry ${retryCount + 1}/${this.MAX_MESSAGE_RETRIES} for message at offset ${message.offset}: ${error.message}`
+        `[TRACE:${traceId}] Retry ${retryCount + 1}/${this.MAX_MESSAGE_RETRIES} for message at offset ${message.offset}: ${error.message}`
       );
 
+      this.tracingService.endSpan(span, 'ERROR', error.message);
       throw error; // Let Kafka retry
     }
   }
@@ -226,10 +278,27 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
 
     const eventsToFlush = [...this.eventBuffer];
     const offsetsToCommit = [...this.pendingOffsets];
+    const traceIds = [...this.bufferTraceIds];
 
     // Clear buffers immediately to accept new events
     this.eventBuffer = [];
     this.pendingOffsets = [];
+    this.bufferTraceIds = [];
+
+    // ✅ TRACING: Create a flush span
+    const flushTraceId = traceIds[0] || this.tracingService.generateTraceId();
+    const flushSpan: Span = this.tracingService.startSpan(
+      flushTraceId,
+      'clickhouse.batch_insert',
+      undefined,
+      {
+        'db.system': 'clickhouse',
+        'db.operation': 'insert',
+        'db.table': 'playback_events',
+        'batch.size': eventsToFlush.length,
+        'batch.unique_traces': new Set(traceIds).size,
+      },
+    );
 
     try {
       // Transform events for ClickHouse
@@ -257,18 +326,27 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
       });
 
       // Insert to ClickHouse
+      this.tracingService.addSpanEvent(flushSpan, 'clickhouse_insert_start');
       await this.clickhouseService.insert('playback_events', clickhouseEvents);
+      this.tracingService.addSpanEvent(flushSpan, 'clickhouse_insert_complete');
 
       // ✅ FIX #3: Commit offsets ONLY after successful insert
       if (offsetsToCommit.length > 0) {
+        this.tracingService.addSpanEvent(flushSpan, 'kafka_commit_start');
         await this.consumer.commitOffsets(offsetsToCommit);
+        this.tracingService.addSpanEvent(flushSpan, 'kafka_commit_complete');
       }
 
+      this.tracingService.endSpan(flushSpan, 'OK');
+
       this.logger.log(
-        `✅ Successfully flushed ${eventsToFlush.length} events and committed ${offsetsToCommit.length} offsets`
+        `[TRACE:${flushTraceId}] ✅ Successfully flushed ${eventsToFlush.length} events and committed ${offsetsToCommit.length} offsets`
       );
     } catch (error) {
-      this.logger.error(`❌ Failed to flush buffer: ${error.message}`);
+      this.tracingService.endSpan(flushSpan, 'ERROR', error.message);
+      this.logger.error(
+        `[TRACE:${flushTraceId}] ❌ Failed to flush buffer: ${error.message}`,
+      );
 
       // ✅ FIX #2: Save to Dead Letter Queue (file-based persistence)
       if (this.DLQ_ENABLED) {
@@ -278,6 +356,7 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
       // Re-add to buffer for next retry (with limit to prevent memory leak)
       this.eventBuffer.unshift(...eventsToFlush);
       this.pendingOffsets.unshift(...offsetsToCommit);
+      this.bufferTraceIds.unshift(...traceIds);
 
       // ✅ Prevent memory overflow
       if (this.eventBuffer.length > this.BUFFER_SIZE * 3) {
@@ -292,6 +371,7 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
 
         this.eventBuffer = this.eventBuffer.slice(-this.BUFFER_SIZE);
         this.pendingOffsets = this.pendingOffsets.slice(-this.BUFFER_SIZE);
+        this.bufferTraceIds = this.bufferTraceIds.slice(-this.BUFFER_SIZE);
       }
     }
   }
@@ -299,10 +379,21 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
   /**
    * ✅ FIX #2: Send failed message to DLQ Kafka topic
    */
-  private async sendToDLQ(message: any, reason: string): Promise<void> {
+  private async sendToDLQ(message: any, reason: string, traceId?: string): Promise<void> {
     if (!this.DLQ_ENABLED) {
       return;
     }
+
+    const dlqTraceId = traceId || this.tracingService.generateTraceId();
+    const dlqSpan: Span = this.tracingService.startSpan(
+      dlqTraceId,
+      'dlq.send',
+      undefined,
+      {
+        'dlq.reason': reason,
+        'dlq.destination': this.DLQ_TOPIC,
+      },
+    );
 
     try {
       await this.eventsProducer.sendEvent(
@@ -313,16 +404,22 @@ export class EventsConsumer implements OnModuleInit, OnApplicationShutdown {
           timestamp: new Date().toISOString(),
           partition: message.partition,
           offset: message.offset,
-        }
+          traceId: dlqTraceId, // ✅ Include traceId in DLQ payload for debugging
+        },
+        undefined,
+        dlqTraceId,
       );
-      this.logger.warn(`⚠️ Message sent to DLQ topic: ${reason}`);
+      this.tracingService.endSpan(dlqSpan, 'OK');
+      this.logger.warn(`[TRACE:${dlqTraceId}] ⚠️ Message sent to DLQ topic: ${reason}`);
     } catch (error) {
-      this.logger.error(`Failed to send to DLQ topic: ${error.message}`);
+      this.tracingService.endSpan(dlqSpan, 'ERROR', error.message);
+      this.logger.error(`[TRACE:${dlqTraceId}] Failed to send to DLQ topic: ${error.message}`);
       // Fallback to file-based DLQ
       await this.saveToDLQFile([{
         original_message: message.value?.toString(),
         error_reason: reason,
         timestamp: new Date().toISOString(),
+        traceId: dlqTraceId,
       }]);
     }
   }
