@@ -99,8 +99,8 @@ export class SessionsService {
         // Calculate effective watch time (simplified: total - pauses)
         const effectiveWatchTimeMs = Math.max(0, totalWatchTimeMs);
 
-        // Valid view if watched > 300ms
-        const isValidView = totalWatchTimeMs > 300;
+        // Updated from 300ms to align with view calculation module requirements
+        const isValidView = totalWatchTimeMs >= 3000;
 
         // For now, we don't have video duration, so we can't calculate exact completion
         // These will be estimated or left as 0 until video metadata is available
