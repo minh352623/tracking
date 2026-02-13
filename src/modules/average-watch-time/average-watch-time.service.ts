@@ -131,7 +131,7 @@ export class AverageWatchTimeService {
 		return { data, total };
 	}
 
-	async getAverageWatchTimeNyUserId(userId: string): Promise<[AverageWatchTimeDto | null, Error | null]> {
+	async getAverageWatchTimeByUserId(userId: string): Promise<[AverageWatchTimeDto | null, Error | null]> {
 		const result = await this.averageWatchTimeModel.findOne({ userId }).exec();
 		if (!result) {
 			return [null, new Error('User not found')];
@@ -145,5 +145,25 @@ export class AverageWatchTimeService {
 			},
 			null
 		]
+	}
+
+	async getAllAverageWatchTimeUsers(userIds: string[]): Promise<[AverageWatchTimeDto[], Error | null]> {
+		try {
+			const results = await this.averageWatchTimeModel.find({ userId: { $in: userIds } }).exec();
+			if (!results) {
+				return [null, new Error('Users not found')];
+			}
+			const filteredResults = results.map((result) => {
+				return {
+					userId: result.userId,
+					averageWatchTimeMs: result.averageWatchTimeMs,
+					totalDays: result.totalDays,
+					totalAnalysisDays: this.totalAnalysisDays,
+				};
+			});
+			return [filteredResults, null];
+		} catch (error) {
+			return [null, error];
+		}
 	}
 }

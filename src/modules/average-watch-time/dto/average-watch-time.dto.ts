@@ -34,3 +34,11 @@ export type AverageWatchTimeResponseDto = {
 	success: boolean;
 	statusCode: number;
 }
+
+export type AverageWatchTimeResponseDtoArray = {
+	status: string;
+	data: AverageWatchTimeDto[];
+	message: string;
+	success: boolean;
+	statusCode: number;
+}
