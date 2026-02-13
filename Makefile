@@ -28,6 +28,13 @@ help:
 	@echo "  make swagger        - Open Swagger docs in browser"
 	@echo "  make logs-kafka     - View Kafka logs"
 	@echo ""
+	@echo "🔄 DLQ Management:"
+	@echo "  make dlq-list       - List all DLQ files (via API)"
+	@echo "  make dlq-stats      - Show DLQ statistics"
+	@echo "  make dlq-retry-all  - Retry all pending DLQ files"
+	@echo "  make dlq-purge      - Purge archived DLQ files"
+	@echo "  make dlq-local      - List DLQ files locally (no API)"
+	@echo ""
 
 # Initialize ClickHouse database
 init-db:
@@ -123,3 +130,25 @@ swagger:
 # View Kafka logs
 logs-kafka:
 	@docker-compose -f docker-compose.kafka.yml logs -f kafka
+
+# ==================== DLQ Management ====================
+
+# List DLQ files via API
+dlq-list:
+	@./scripts/dlq-manager.sh list
+
+# Show DLQ statistics
+dlq-stats:
+	@./scripts/dlq-manager.sh stats
+
+# Retry all DLQ files (reinsert to ClickHouse)
+dlq-retry-all:
+	@./scripts/dlq-manager.sh retry-all reinsert_clickhouse 100 10
+
+# Purge archived DLQ files
+dlq-purge:
+	@./scripts/dlq-manager.sh purge
+
+# List DLQ files locally (no API needed)
+dlq-local:
+	@./scripts/dlq-manager.sh local-list

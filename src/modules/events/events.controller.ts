@@ -1,4 +1,4 @@
-import { Controller, Post, Body, HttpCode, HttpStatus, Get } from '@nestjs/common';
+import { Controller, Post, Body, HttpCode, HttpStatus, Get, Req } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBasicAuth } from '@nestjs/swagger';
 import { EventsService } from './events.service';
 import {
@@ -7,6 +7,7 @@ import {
   TrackBatchEventsDto,
   TrackBatchEventsResponseDto,
 } from './dto/track-event.dto';
+import { TracedRequest } from '../../common/tracing/tracing.middleware';
 
 @ApiTags('Events')
 @ApiBasicAuth('basic-auth')
@@ -24,8 +25,11 @@ export class EventsController {
   })
   @ApiResponse({ status: 400, description: 'Invalid event data' })
   @ApiResponse({ status: 500, description: 'Internal server error' })
-  async trackEvent(@Body() trackEventDto: TrackEventDto): Promise<TrackEventResponseDto> {
-    await this.eventsService.publishEvent(trackEventDto);
+  async trackEvent(
+    @Body() trackEventDto: TrackEventDto,
+    @Req() req: TracedRequest,
+  ): Promise<TrackEventResponseDto> {
+    await this.eventsService.publishEvent(trackEventDto, req.traceId);
 
     return {
       status: 'success',
@@ -46,8 +50,9 @@ export class EventsController {
   @ApiResponse({ status: 500, description: 'Internal server error' })
   async trackBatchEvents(
     @Body() trackBatchEventsDto: TrackBatchEventsDto,
+    @Req() req: TracedRequest,
   ): Promise<TrackBatchEventsResponseDto> {
-    await this.eventsService.publishBatchEvents(trackBatchEventsDto.events);
+    await this.eventsService.publishBatchEvents(trackBatchEventsDto.events, req.traceId);
 
     return {
       status: 'success',
