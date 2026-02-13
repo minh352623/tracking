@@ -11,6 +11,7 @@ import { DlqModule } from './modules/dlq/dlq.module';
 import { TracingModule } from './common/tracing/tracing.module';
 import { TracingDiagnosticModule } from './modules/tracing/tracing-diagnostic.module';
 import { TracingInterceptor } from './common/tracing/tracing.interceptor';
+import { ViewCalculationModule } from './modules/view-calculation/view-calculation.module';
 import { BasicAuthGuard } from './common/guards/basic-auth.guard';
 
 @Module({
@@ -48,6 +49,7 @@ import { BasicAuthGuard } from './common/guards/basic-auth.guard';
     HealthModule,
     DlqModule,
     TracingDiagnosticModule,
+    ViewCalculationModule,
   ],
   providers: [
     {
