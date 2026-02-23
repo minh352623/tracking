@@ -2,8 +2,6 @@ import { IsString, IsEnum, IsNumber, IsUUID, IsOptional, IsDateString, Min, Max,
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-
-
 export enum EventType {
   VIEW_START = 'view_start',
   VIEW_END = 'view_end',
