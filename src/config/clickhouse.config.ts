@@ -60,12 +60,12 @@ export class ClickHouseService implements OnModuleInit {
     try {
       // Add timeout to prevent hanging
       const pingPromise = this.client.ping();
-      const timeoutPromise = new Promise((_, reject) => 
+      const timeoutPromise = new Promise((_, reject) =>
         setTimeout(() => reject(new Error('Ping timeout after 5s')), 5000)
       );
-      
+
       const result = await Promise.race([pingPromise, timeoutPromise]) as any;
-      
+
       if (result.success) {
         this.logger.log('✅ ClickHouse connection successful');
         return true;
@@ -89,7 +89,22 @@ export class ClickHouseService implements OnModuleInit {
       const data = await resultSet.json<T>();
       return data as T[];
     } catch (error) {
-      this.logger.error(`ClickHouse query failed: ${error.message}`);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      this.logger.error(`ClickHouse query failed: ${errorMessage}`);
+
+      // Log extra details if available (ClickHouse client errors often have detailed properties)
+      if (error && typeof error === 'object') {
+        try {
+          this.logger.error(`Error details: ${JSON.stringify(error)}`);
+        } catch (e) {
+          this.logger.error(`Could not stringify error: ${e.message}`);
+        }
+      }
+
+      if (error.stack) {
+        this.logger.error(`Stack trace: ${error.stack}`);
+      }
+
       throw error;
     }
   }
